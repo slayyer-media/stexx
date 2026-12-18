@@ -1,7 +1,7 @@
 # Stexx Community Guidelines
 
 > **DRAFT, not reviewed by a lawyer; not legal advice.**
-> Text in `[brackets]` is for the owner to fill in. Proposed address: `https://stexx.gay/guidelines` (the website is not in this repository). The sign-up screen tells people that continuing means agreeing to these guidelines and the Terms. How reporting works is taken from [`docs/security.md`](../security.md#5-reports-auto-hide-and-moderation).
+> Text in `[brackets]` is for the owner to fill in. Proposed address: `https://stexx.gay/guidelines` (built from this file by [`site/build.ts`](../../site/build.ts); run it after every edit). The sign-up screen tells people that continuing means agreeing to these guidelines and the Terms. How reporting works is taken from [`docs/security.md`](../security.md#5-reports-auto-hide-and-moderation).
 
 *Last updated: [date]*
 

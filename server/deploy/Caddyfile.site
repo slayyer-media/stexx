@@ -1,0 +1,54 @@
+# Stexx: the public landing page (site/ in the repo) for stexx.gay and www.stexx.gay, on a box that has no public web
+# ports and is reached through a Cloudflare Tunnel (cloudflared -> 127.0.0.1:8082, plain http; Cloudflare ends TLS).
+#
+# Install as /etc/caddy/sites/stexx-site.caddy, with the .html, .svg and .png files of site/ copied to
+# /srv/stexx-site (see README.md, "Website"). Do not install it together with
+# Caddyfile.apex, which serves the same host on a box with public ports. When the API goes live on this box, add
+# Caddyfile.apex's /.well-known/apple-app-site-association and /auth/email handlers here.
+#
+# PRIVACY: no `log` directive, so no access logs, like the other site blocks.
+http://stexx.gay:8082 {
+	bind 127.0.0.1
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Strict-Transport-Security "max-age=31536000"
+		Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# The tunnel carries http:// visits too; cloudflared says which scheme the visitor used.
+	@plain header X-Forwarded-Proto http
+	redir @plain https://stexx.gay{uri} 308
+
+	# An explicit list, so nothing else dropped into the folder is ever served.
+	@files {
+		method GET HEAD
+		path / /favicon.svg /og.png
+	}
+	@pages {
+		method GET HEAD
+		path /privacy /terms /guidelines /support
+	}
+	handle @files {
+		# no-transform stops Cloudflare from injecting its Web Analytics script; the page promises no trackers.
+		header Cache-Control "public, max-age=300, no-transform"
+		root * /srv/stexx-site
+		file_server
+	}
+	handle @pages {
+		header Cache-Control "public, max-age=300, no-transform"
+		root * /srv/stexx-site
+		rewrite * {path}.html
+		file_server
+	}
+	handle {
+		respond 404
+	}
+}
+
+http://www.stexx.gay:8082 {
+	bind 127.0.0.1
+	redir https://stexx.gay{uri} 308
+}
