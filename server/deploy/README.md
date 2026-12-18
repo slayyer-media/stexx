@@ -155,6 +155,17 @@ Not run against a real host while writing this: the unit, the Caddy site with a 
 
 **Deploy safety nets:** the console is restarted only after the API passed its health check, so a deploy that rolls the API back leaves the console on the previous release too (a failed first deploy stops both). `--rollback` to a release from before the console stops and disables `stexx-admin` (no crash loop at the next boot); the next forward deploy enables it again. The console's boot check also compares `admin.env` with `caddy-admin.env` (same host, same port, no `CHANGE_ME` left) and fails the run at the end if they disagree, because a mismatch boots fine but refuses every sign-in, and a wrong host binds passkeys to the wrong name. In production `ADMIN_ORIGIN` must be a hostname (WebAuthn refuses an IP address) and not one of the public hosts.
 
+## Website
+
+`https://stexx.gay` is the static site in [`site/`](../../site/): a landing page, and the privacy, terms, guidelines and support pages that `bun site/build.ts` builds from `docs/legal/`. It runs apart from the API, on a box reached only through a Cloudflare Tunnel, with `Caddyfile.site` on `127.0.0.1:8082`. No access logs, cookies, scripts or third-party requests.
+
+1. Build and check: `bun site/build.ts --check`.
+2. Copy `site/*.html`, `site/favicon.svg` and `site/og.png` (not `build.ts`) to `/srv/stexx-site`, owned by root, mode 0644.
+3. Install `Caddyfile.site` as `/etc/caddy/sites/stexx-site.caddy`. The main Caddyfile must contain `import /etc/caddy/sites/*.caddy`; on a shared box, check that the other app's deploy doesn't overwrite that line. Then `sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile && sudo systemctl reload caddy`.
+4. Cloudflare, first time only: route `stexx.gay` and `www.stexx.gay` to `http://127.0.0.1:8082` in the tunnel, with a proxied CNAME to the tunnel for each.
+
+`Cache-Control: no-transform` is there on purpose: without it Cloudflare can inject its Web Analytics script into the pages.
+
 ## Postgres notes
 
 - Roles: `roles.sql` (run once by bootstrap as `postgres`) creates `stexx_owner`, `stexx_app`, `stexxbackup`, the `stexx` database, and revokes everything from `PUBLIC`.

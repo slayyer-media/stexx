@@ -79,6 +79,9 @@ jobs:
           fi
           bun scripts/lint-migrations.ts ${base:+--base "$base"}
 
+      - name: Website pages match docs/legal
+        run: bun ../site/build.ts --check
+
       - name: Typecheck
         run: bun run typecheck
 
@@ -129,7 +132,9 @@ jobs:
           sed "s#import /etc/caddy/sites/\*.caddy#import $d/sites/*.caddy#" server/deploy/Caddyfile.main > "$d/Caddyfile"
           grep -q "^import $d/sites/" "$d/Caddyfile" || { echo "Caddyfile.main no longer imports /etc/caddy/sites/*.caddy"; exit 1; }
           docker run --rm -e STEXX_ADMIN_HOST=stexx-admin.example.ts.net -v "$d:$d:ro" caddy:2 caddy validate --adapter caddyfile --config "$d/Caddyfile"
-          docker run --rm -v "$PWD/server/deploy:/w:ro" caddy:2 sh -c 'caddy fmt /w/Caddyfile | diff -u /w/Caddyfile - && caddy fmt /w/Caddyfile.main | diff -u /w/Caddyfile.main - && caddy fmt /w/Caddyfile.admin | diff -u /w/Caddyfile.admin -'
+          docker run --rm -v "$PWD/server/deploy:/w:ro" caddy:2 sh -c 'caddy fmt /w/Caddyfile | diff -u /w/Caddyfile - && caddy fmt /w/Caddyfile.main | diff -u /w/Caddyfile.main - && caddy fmt /w/Caddyfile.admin | diff -u /w/Caddyfile.admin - && caddy fmt /w/Caddyfile.site | diff -u /w/Caddyfile.site -'
+          # The website's site block runs on another box, so it is validated on its own.
+          docker run --rm -v "$PWD/server/deploy:/w:ro" caddy:2 caddy validate --adapter caddyfile --config /w/Caddyfile.site
 
   ios-release-config:
     name: iOS Release config (advisory)

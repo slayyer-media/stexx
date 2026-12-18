@@ -1,7 +1,7 @@
 # Stexx Terms of Service
 
 > **DRAFT, not reviewed by a lawyer; not legal advice.**
-> Text in `[brackets]` is for the owner to fill in. Proposed address: `https://stexx.gay/terms` (the website is not in this repository). [`docs/app-store.md`](../app-store.md#eula-apples-standard-one-or-a-custom-one) recommends using this text as the custom EULA in App Store Connect.
+> Text in `[brackets]` is for the owner to fill in. Proposed address: `https://stexx.gay/terms` (built from this file by [`site/build.ts`](../../site/build.ts); run it after every edit). [`docs/app-store.md`](../app-store.md#eula-apples-standard-one-or-a-custom-one) recommends using this text as the custom EULA in App Store Connect.
 
 *Last updated: [date]*
 

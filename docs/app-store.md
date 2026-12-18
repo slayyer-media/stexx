@@ -115,7 +115,7 @@ Related review guidelines to keep in mind:
 | Support URL | `https://stexx.gay/support` | Must show a way to reach a person (an email address or form). **Owner action:** pick and staff the contact |
 | Marketing URL | `https://stexx.gay` | Optional |
 
-These match the paths in `LegalLinks.swift` from the appstore-notifications work. The `stexx.gay` website is **not in this repository**; whoever runs it must publish these pages (and the `/.well-known/apple-app-site-association` file below). ⚠️ Owner decision: final legal text and where it is hosted.
+These match the paths in `LegalLinks.swift` from the appstore-notifications work. The website is in [`site/`](../site/) and publishes these pages as marked drafts, with the blanks left out; `/support` still needs an email address. `/safety`, which the app links to, and the `/.well-known/apple-app-site-association` file below are not served yet. ⚠️ Owner decision: final legal text.
 
 ## Subscription (Stexx+)
 
@@ -174,7 +174,7 @@ Draft review notes (fill the blanks):
 Passkeys (`webcredentials`) and email sign-in links (`applinks` for `/auth/email`) need:
 
 - The **Associated Domains** capability on the `gay.stexx.app` App ID and the entitlement `com.apple.developer.associated-domains` with `webcredentials:stexx.gay` and `applinks:stexx.gay`. That is `ios/project.yml` work owned by the passkeys task.
-- `https://stexx.gay/.well-known/apple-app-site-association`, served as `application/json`, with no redirect, listing `TEAMID.gay.stexx.app`. A branch adds server support for serving it; `stexx.gay` itself is hosted outside this repo, so whoever runs it must route that path. Apple's CDN caches the file, so publish it a day before the first TestFlight build.
+- `https://stexx.gay/.well-known/apple-app-site-association`, served as `application/json`, with no redirect, listing `TEAMID.gay.stexx.app`. A branch adds server support for serving it; `stexx.gay` is served by [`Caddyfile.site`](../server/deploy/Caddyfile.site), which must route that path to the API once it is live. Apple's CDN caches the file, so publish it a day before the first TestFlight build.
 - On the server, `WEBAUTHN_RP_ID=stexx.gay` and `WEBAUTHN_ORIGINS=https://stexx.gay` (the config refuses `localhost` in production).
 
 ## Production App Attest and DeviceCheck

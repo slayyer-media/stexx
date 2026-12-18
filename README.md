@@ -39,6 +39,10 @@ where each privacy guarantee is enforced, and the environment reference. Product
 
 Launch prep (App Store privacy label, review notes, export compliance) is tracked in [`docs/app-store.md`](docs/app-store.md); draft Terms, Privacy Policy and Community Guidelines are in [`docs/legal/`](docs/legal/).
 
+## Website
+
+[stexx.gay](https://stexx.gay) is the static site in [`site/`](site/). The policy pages are built from [`docs/legal/`](docs/legal/) with `bun site/build.ts`; see [`server/deploy/README.md`](server/deploy/README.md#website) to publish it.
+
 ## Contributing
 
 Developers, designers, and testers are all welcome. Open an issue with ideas, or say hi on X: [@stexxapp](https://x.com/stexxapp).

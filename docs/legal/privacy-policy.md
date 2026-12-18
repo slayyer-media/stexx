@@ -1,11 +1,11 @@
 # Stexx Privacy Policy
 
 > **DRAFT, not reviewed by a lawyer; not legal advice.**
-> Written from what the code in this repository stores and for how long (`server/migrations/`, `server/src/jobs/retention.ts`, `server/src/lib/abuse/limits.ts`, `server/deploy/backup.sh`, [`docs/security.md`](../security.md), [`server/deploy/README.md`](../../server/deploy/README.md)). Text in `[brackets]` is for the owner to fill in. Proposed address: `https://stexx.gay/privacy` (the website is not in this repository). If the code changes what it stores, this page must change with it.
+> Written from what the code in this repository stores and for how long (`server/migrations/`, `server/src/jobs/retention.ts`, `server/src/lib/abuse/limits.ts`, `server/deploy/backup.sh`, [`docs/security.md`](../security.md), [`server/deploy/README.md`](../../server/deploy/README.md)). Text in `[brackets]` is for the owner to fill in. Proposed address: `https://stexx.gay/privacy` (built from this file by [`site/build.ts`](../../site/build.ts); run it after every edit). If the code changes what it stores, this page must change with it.
 
 *Last updated: [date]*
 
-Stexx is a dating app for gay, bi and queer men, built to know as little about you as it can. This policy says what we collect, why, who else touches it, how long we keep it, and what you can do about it. The app and server are open source ([source code](https://github.com/stexxapp/stexx)), so you can check every claim here against the code.
+Stexx is a dating app for gay, bi and queer men, built to know as little about you as it can. This policy says what we collect, why, who else touches it, how long we keep it, and what you can do about it. The app and server are open source ([source code](https://github.com/slayyer-media/stexx)), so you can check every claim here against the code.
 
 **The short version**
 
@@ -45,7 +45,7 @@ Your profile, and the fact that you have an account on Stexx, can reveal your se
 | **Stexx+ purchases** | To unlock Stexx+ | Apple handles the payment. We receive and store the signed transaction: product, transaction id, expiry date. We never see your card or Apple account |
 | **A device check** | To keep out bots and stop banned people from coming back | When you sign up, sign in, send messages or upload photos, the app proves to us it's a genuine Stexx app on a real iPhone (Apple's App Attest, with DeviceCheck as a fallback). We store the public key and a key id that Apple's system creates for this install of the app, a counter, the exact time the install was first checked, the date (not time) it was last used, and which accounts were created with it and at what exact time. It isn't a hardware serial number or an advertising id. Apple also keeps two yes/no flags per device for us: "an account was made here" and "this device is banned" |
 | **Your IP address, briefly** | Rate limits and spotting several reports from one connection | We never store your IP address. For rate limits we keep a keyed fingerprint (an HMAC) of it and of its network, and delete it within two days at most. When you file a report we keep a fingerprint of your IP with that report until its evidence is deleted (below), 180 days at most. A fingerprint can't be turned back into the address without a secret key kept only on our server, outside the database and backups. Whoever holds that key (we, or anyone who took over our server) could work out the address by trying every possible one |
-| **Rate-limit counters** | Limits on sign-ups, sign-ins, messages, photo uploads and encryption-key requests, to stop spam and abuse | Short-lived counters, each stored under a keyed fingerprint (as above) of what it counts: your IP or network, your account id, your device check key id, or, when your app fetches someone's encryption keys to start an encrypted chat, the pair "your account → their account". The pair counter exists even if no message is ever sent. Whoever holds our server key could tell from it that you started an encrypted chat with that person. Counters are deleted within two days at most, also after you delete your account, and copies can stay in our encrypted backups for up to 28 days (below) |
+| **Rate-limit counters** | Limits on sign-ups, sign-ins, messages, photo uploads and encryption-key requests, to stop spam and abuse | Short-lived counters, each stored under a keyed fingerprint (as above) of what it counts: your IP or network, your account id, your device check key id, or, when your app fetches someone's encryption keys to start an encrypted chat, the pair "your account → their account". The pair counter exists even if no message is ever sent. Whoever holds our server key could tell from it that you started an encrypted chat with that person. Counters are deleted within two days at most, also after you delete your account, and are never in our nightly backups (below) |
 | **Encryption keys** | End-to-end encrypted chat | Only **public** keys. Your private keys never leave your phone. Fetching someone's keys leaves a short-lived rate-limit counter (above) |
 | **Checks on profile photos** | To keep explicit photos off public profiles and spot copied or stock photos | A model running on our own server labels each profile photo when you upload it. We keep a 64-bit fingerprint of the photo and the model's scores, not an extra copy. Explicit photos stay on your profile for you and can be sent in a chat, but nobody else sees them on your profile |
 
@@ -80,16 +80,17 @@ Moderators are people on the Stexx team. They review reports with a tool on our 
 
 | Data | Kept until |
 | --- | --- |
-| Your profile, photos, settings, favorites, blocks, taps, passkeys, email fingerprint, Stexx+ purchase records, public encryption keys | You delete them or your account |
-| Location | Replaced each time you move; deleted with your account. Never kept in backups |
+| Your profile, photos, settings, favorites, blocks, passkeys, email fingerprint, Stexx+ purchase records, public encryption keys | You delete them or your account |
+| Location | Replaced each time you move; deleted with your account. Never in our nightly backups |
 | Messages (no timer) | Both of you delete the chat, or either of you deletes their account (that removes the chat for both) |
 | Expiring messages and photos | The timer runs out after being read; unread ones after 14 days at most |
 | View-once photos | 30 seconds after first opened; 3 days after sending if never opened |
 | Chat photo uploads never sent | 1 hour |
 | Profile views | 7 days |
+| Taps | 30 days after they were sent, or until either of you deletes their account |
 | Sign-in sessions | Until they expire (30 days after the last refresh) or you sign out (we then keep the revoked record until it would have expired) |
 | Email sign-in links | 15 minutes, single use |
-| Rate-limit counters (fingerprints of IPs, networks, account ids, device check key ids and who-fetched-whose-keys pairs) | 2 days at most, also after you delete your account. Copies in backups age out with the backup (28 days) |
+| Rate-limit counters (fingerprints of IPs, networks, account ids, device check key ids and who-fetched-whose-keys pairs) | 2 days at most, also after you delete your account |
 | Report evidence (messages and photos you shared, the details you wrote, your IP fingerprint) | 30 days after the report is closed, 180 days at most. The report itself (reason, status, dates) is kept for safety records, without your account once you delete it |
 | Device check record (App Attest key) | Kept after you delete your account, so the one-account-per-device rule and bans still work; deleted after 90 days without use. Kept for banned devices |
 | Banned accounts | 30 days after the ban, to allow an appeal and a second look; then deleted like a deleted account. We keep only the fingerprint of the email address and the device ban, so the same person can't sign up again |
@@ -97,7 +98,8 @@ Moderators are people on the Stexx team. They review reports with a tool on our 
 | Who wrote to whom and when, for spam checks | 7 days after the last message in that chat |
 | Messages held back by a spam limit | Delivered if a moderator clears the account; deleted if the account is banned or nobody reviews it within 30 days |
 | Server logs | 7 days, with no personal data |
-| Backups | 28 days. They leave out messages, locations, profile views and sign-in links, and photo files aren't backed up at all. Everything else in the database is in them, including hashed sign-in sessions, reports and their evidence, device check records and rate-limit counters |
+| Nightly backups | 28 days. They leave out messages, locations, profile views, taps, sign-in sessions and links, rate-limit counters, anti-spam records, and report evidence, and photo files aren't backed up at all. Reports are in them without the details you wrote or your IP fingerprint. Everything else in the database is in them, including profiles, favorites, blocks, who has a chat with whom, and device check records |
+| Snapshot before a server update that changes the database | 24 hours at most. This is a full copy of the database, including messages and locations (photo files aren't in it), so something deleted from the app can stay in it for up to a day. It's encrypted with a key our server doesn't have and never leaves the server |
 
 ## Deleting your account
 
@@ -115,7 +117,7 @@ Stexx is only for people 18 and over. If you think someone on Stexx is under 18,
 
 ## Security
 
-Sign-in tokens are stored only as hashes. Email addresses and IP addresses are stored only as keyed fingerprints, whose key is kept on our server outside the database and backups (so a stolen backup doesn't reveal them, but the fingerprints aren't hidden from us; see above). Photos are re-encoded and stripped of all metadata (including GPS) on upload. Backups are encrypted. Our server's database, logs and firewall are locked down as described in our [deployment notes](https://github.com/stexxapp/stexx/blob/main/server/deploy/README.md). No system is perfectly secure; if we have a breach that affects you, we'll tell you as the law requires.
+Sign-in tokens are stored only as hashes. Email addresses and IP addresses are stored only as keyed fingerprints, whose key is kept on our server outside the database and backups (so a stolen backup doesn't reveal them, but the fingerprints aren't hidden from us; see above). Photos are re-encoded and stripped of all metadata (including GPS) on upload. Backups are encrypted. Our server's database, logs and firewall are locked down as described in our [deployment notes](https://github.com/slayyer-media/stexx/blob/main/server/deploy/README.md). No system is perfectly secure; if we have a breach that affects you, we'll tell you as the law requires.
 
 ## Changes
 
